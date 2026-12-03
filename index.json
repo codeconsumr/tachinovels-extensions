@@ -17,6 +17,23 @@
     ]
   },
   {
+    "name": "TachiNovels: OpenStax",
+    "pkg": "app.tachinovels.extension.all.openstax",
+    "apk": "tachinovels-all.openstax-v1.0.1-release.apk",
+    "lang": "all",
+    "code": 1,
+    "version": "1.0.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "OpenStax",
+        "lang": "all",
+        "id": "257983102850772575",
+        "baseUrl": ""
+      }
+    ]
+  },
+  {
     "name": "TachiNovels: Europe PMC",
     "pkg": "app.tachinovels.extension.en.europepmc",
     "apk": "tachinovels-en.europepmc-v1.0.2-release.apk",
