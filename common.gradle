@@ -102,6 +102,7 @@ dependencies {
 tasks.register('writeExtensionInfo') {
     def out = layout.buildDirectory.file('extension-info.json')
     outputs.file(out)
+    outputs.upToDateWhen { false }
     doLast {
         def info = [
             name: extName, pkg: android.defaultConfig.applicationId, lang: lang,
