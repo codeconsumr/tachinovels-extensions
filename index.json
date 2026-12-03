@@ -2,10 +2,10 @@
   {
     "name": "TachiNovels: Europe PMC",
     "pkg": "app.tachinovels.extension.en.europepmc",
-    "apk": "tachinovels-en.europepmc-v1.0.1-release.apk",
+    "apk": "tachinovels-en.europepmc-v1.0.2-release.apk",
     "lang": "en",
-    "code": 1,
-    "version": "1.0.1",
+    "code": 2,
+    "version": "1.0.2",
     "nsfw": 0,
     "sources": [
       {
