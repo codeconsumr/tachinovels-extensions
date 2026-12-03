@@ -1,0 +1,114 @@
+// Shared build for every extension, as in Mihon's extensions repo. An extension's build.gradle sets:
+//   ext { extName = 'Standard Ebooks'; extClass = '.StandardEbooks'; extVersionCode = 1
+//         extSources = [[name: 'Standard Ebooks', lang: 'en']] }   // versionId defaults to 1
+//   apply from: "$rootDir/common.gradle"
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// The source API version this extension is built for. The app loads 1.0 to its own maximum.
+def libVersion = '1.0'
+def lang = project.projectDir.parentFile.name
+def shortName = project.projectDir.name
+
+def signingProps = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+
+android {
+    namespace "app.tachinovels.extension.${lang}.${shortName}"
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 36
+        applicationId "app.tachinovels.extension.${lang}.${shortName}"
+        versionCode extVersionCode
+        versionName "${libVersion}.${extVersionCode}"
+        base.archivesName = "tachinovels-${lang}.${shortName}-v${versionName}"
+        manifestPlaceholders = [appName: "TachiNovels: ${extName}", extClass: extClass]
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile "$rootDir/common/AndroidManifest.xml"
+            java.srcDirs = ['src']
+            kotlin.srcDirs = ['src']
+            res.srcDirs = ['res']
+        }
+        test {
+            java.srcDirs = ['test']
+            kotlin.srcDirs = ['test']
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (signingProps['storeFile']) {
+                storeFile file(signingProps['storeFile'])
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Without signing.properties, release builds fall back to the debug key: fine for testing, not for the repo.
+            signingConfig signingProps['storeFile'] ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled false
+        }
+    }
+
+    buildFeatures { buildConfig false; resValues false; shaders false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging { resources.excludes += ['META-INF/**', 'kotlin/**', '**.properties', '**.bin'] }
+    dependenciesInfo { includeInApk false; includeInBundle false }
+    lint { abortOnError false }
+    testOptions { unitTests.all { it.environment('LIVE_TESTS', System.getenv('LIVE_TESTS') ?: '0'); it.testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' } } }
+}
+
+// The Kotlin side targets JVM 17 too (the enum is looked up by name: a script plugin can't import the class).
+kotlin {
+    compilerOptions {
+        def cls = jvmTarget.get().getClass()
+        jvmTarget.set(Enum.valueOf(cls, 'JVM_17'))
+    }
+}
+
+dependencies {
+    // Provided by the app at runtime: the source API, OkHttp, Jsoup, coroutines and the Kotlin standard library.
+    compileOnly project(':lib:source-api')
+    compileOnly libs.okhttp
+    compileOnly libs.jsoup
+    compileOnly libs.coroutines.core
+    // gradle.properties turns off the Kotlin plugin's automatic standard library: the app already has it.
+    compileOnly libs.kotlin.stdlib
+    testImplementation libs.kotlin.stdlib
+    testImplementation project(':lib:source-api')
+    testImplementation libs.junit
+    // android.jar's org.json is a stub in JVM tests; this is the real thing.
+    testImplementation 'org.json:json:20250517'
+    testImplementation libs.okhttp
+    testImplementation libs.jsoup
+    testImplementation libs.coroutines.core
+}
+
+
+// What tools/build_repo.py needs to write the repo index.
+tasks.register('writeExtensionInfo') {
+    def out = layout.buildDirectory.file('extension-info.json')
+    outputs.file(out)
+    doLast {
+        def info = [
+            name: extName, pkg: android.defaultConfig.applicationId, lang: lang,
+            code: extVersionCode, version: android.defaultConfig.versionName,
+            apk: "${base.archivesName.get()}-release.apk",
+            sources: (project.ext.has('extSources') ? extSources : [[name: extName, lang: lang]]),
+        ]
+        out.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(info))
+    }
+}

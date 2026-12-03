@@ -1,0 +1,7 @@
+ext {
+    extName = 'Europe PMC'
+    extClass = '.EuropePmc'
+    extVersionCode = 1
+    extSources = [[name: 'Europe PMC', lang: 'en']]
+}
+apply from: "$rootDir/common.gradle"

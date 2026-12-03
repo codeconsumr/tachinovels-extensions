@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- What the TachiNovels app looks for when it scans installed packages. -->
+    <uses-feature android:name="tachinovels.extension" android:required="true" />
+
+    <application
+        android:icon="@mipmap/ic_launcher"
+        android:label="${appName}"
+        android:allowBackup="false">
+        <meta-data android:name="tachinovels.extension.class" android:value="${extClass}" />
+    </application>
+</manifest>
