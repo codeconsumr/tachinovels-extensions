@@ -7,6 +7,7 @@ Sources for [TachiNovels](https://github.com/codeconsumr/TachiNovels), packaged 
 | Standard Ebooks | Proofread public domain EPUBs with covers |
 | Europe PMC | Open-access biomedical and life-science papers, full text reflowed for reading |
 | OpenAlex | Open-access papers and books in every field, as PDFs. Each open copy (publisher, repository, preprint) is listed, so a site that blocks apps has fallbacks |
+| OpenStax | Free peer-reviewed textbooks (maths, science, business, humanities; some in Spanish), each section a chapter with its figures and equations |
 
 ## Using it
 

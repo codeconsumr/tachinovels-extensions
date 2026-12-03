@@ -1,0 +1,7 @@
+ext {
+    extName = 'OpenStax'
+    extClass = '.OpenStax'
+    extVersionCode = 1
+    extSources = [[name: 'OpenStax', lang: 'all']]
+}
+apply from: "$rootDir/common.gradle"
