@@ -56,7 +56,8 @@ class EuropePmc : HttpSource() {
     override suspend fun getChapterList(work: SWork): List<SChapter> {
         val id = pmcid(work)
         val date = runCatching {
-            val r = JSONObject(fetchString(searchUrl("PMCID:$id", "", "*", 1))).getJSONObject("resultList").getJSONArray("result")
+            // The light result type is enough for the date, and much smaller than "core".
+            val r = JSONObject(fetchString(searchUrl("PMCID:$id", "", "*", 1, "lite"))).getJSONObject("resultList").getJSONArray("result")
             parseDate(r.getJSONObject(0).optString("firstPublicationDate"))
         }.getOrDefault(0L)
         return listOf(SChapter(url = "/$id/fullTextXML", name = "Full text", dateUpload = date, chapterNumber = 1f))
@@ -69,11 +70,11 @@ class EuropePmc : HttpSource() {
 
     private fun pmcid(work: SWork) = work.url.removePrefix("/")
 
-    private fun searchUrl(query: String, sort: String, cursor: String, size: Int = PAGE_SIZE) =
+    private fun searchUrl(query: String, sort: String, cursor: String, size: Int = PAGE_SIZE, type: String = "core") =
         "$baseUrl/search".toHttpUrl().newBuilder()
             .addQueryParameter("query", query)
             .addQueryParameter("format", "json")
-            .addQueryParameter("resultType", "core")
+            .addQueryParameter("resultType", type)
             .addQueryParameter("pageSize", size.toString())
             .addQueryParameter("cursorMark", cursor)
             .apply { if (sort.isNotEmpty()) addQueryParameter("sort", sort) }
