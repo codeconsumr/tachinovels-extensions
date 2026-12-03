@@ -1,0 +1,7 @@
+ext {
+    extName = 'OpenAlex'
+    extClass = '.OpenAlex'
+    extVersionCode = 1
+    extSources = [[name: 'OpenAlex', lang: 'all']]
+}
+apply from: "$rootDir/common.gradle"

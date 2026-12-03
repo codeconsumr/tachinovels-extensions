@@ -6,6 +6,7 @@ Sources for [TachiNovels](https://github.com/codeconsumr/TachiNovels), packaged 
 |---|---|
 | Standard Ebooks | Proofread public domain EPUBs with covers |
 | Europe PMC | Open-access biomedical and life-science papers, full text reflowed for reading |
+| OpenAlex | Open-access papers and books in every field, as PDFs. Each open copy (publisher, repository, preprint) is listed, so a site that blocks apps has fallbacks |
 
 ## Using it
 
