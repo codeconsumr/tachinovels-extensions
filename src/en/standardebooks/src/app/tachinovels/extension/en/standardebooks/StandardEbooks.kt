@@ -56,7 +56,18 @@ class StandardEbooks : HttpSource() {
         return listOf(SChapter(url = url, name = "Book (EPUB)", chapterNumber = 1f))
     }
 
-    override suspend fun getChapterContent(chapter: SChapter) = ChapterContent.Document(chapter.url, DocumentFormat.EPUB)
+    /**
+     * The download link answers with a "Your download has started" page whose meta refresh holds the
+     * real address, with a short-lived token: the same step a browser takes. Done here, just before
+     * the download, so the token is fresh.
+     */
+    override suspend fun getChapterContent(chapter: SChapter): ChapterContent {
+        val page = fetch(GET(chapter.url)).use { r ->
+            if (r.header("Content-Type").orEmpty().contains("html")) r.body!!.string() else null
+        }
+        val url = page?.let { tokenUrl(Jsoup.parse(it, chapter.url)) } ?: chapter.url
+        return ChapterContent.Document(url, DocumentFormat.EPUB)
+    }
 
     private suspend fun browse(page: Int, block: okhttp3.HttpUrl.Builder.() -> Unit): WorksPage {
         val url = "$baseUrl/ebooks".toHttpUrl().newBuilder()
@@ -94,6 +105,13 @@ class StandardEbooks : HttpSource() {
             val links = doc.select("a[href*=/downloads/]").map { it.absUrl("href").substringBefore('?') }
                 .filter { it.endsWith(".epub") && !it.endsWith(".kepub.epub") && !it.endsWith("_advanced.epub") }
             return links.firstOrNull()?.let { "$it?source=download" }
+        }
+
+        /** The file address in a download page's meta refresh ("0; url=/ebooks/…epub?download-token=…"). */
+        fun tokenUrl(doc: Document): String? {
+            val content = doc.selectFirst("meta[http-equiv~=(?i)refresh]")?.attr("content") ?: return null
+            val target = Regex("""url\s*=\s*['"]?([^'"]+)""", RegexOption.IGNORE_CASE).find(content)?.groupValues?.get(1)?.trim() ?: return null
+            return runCatching { java.net.URI(doc.location()).resolve(target).toString() }.getOrNull()
         }
 
         /** Placeholder pages say when the book enters the public domain. */

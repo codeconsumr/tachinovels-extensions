@@ -1,7 +1,7 @@
 ext {
     extName = 'Standard Ebooks'
     extClass = '.StandardEbooks'
-    extVersionCode = 1
+    extVersionCode = 2
     extSources = [[name: 'Standard Ebooks', lang: 'en']]
 }
 apply from: "$rootDir/common.gradle"
