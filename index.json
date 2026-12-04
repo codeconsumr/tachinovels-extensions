@@ -2,10 +2,10 @@
   {
     "name": "TachiNovels: OpenAlex",
     "pkg": "app.tachinovels.extension.all.openalex",
-    "apk": "tachinovels-all.openalex-v1.0.1-release.apk",
+    "apk": "tachinovels-all.openalex-v1.1.2-release.apk",
     "lang": "all",
-    "code": 1,
-    "version": "1.0.1",
+    "code": 2,
+    "version": "1.1.2",
     "nsfw": 0,
     "sources": [
       {
