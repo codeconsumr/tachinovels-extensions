@@ -1,0 +1,7 @@
+ext {
+    extName = 'Open Textbook Library'
+    extClass = '.OpenTextbooks'
+    extVersionCode = 1
+    extSources = [[name: 'Open Textbook Library', lang: 'all']]
+}
+apply from: "$rootDir/common.gradle"
