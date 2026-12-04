@@ -1,12 +1,14 @@
 // Shared build for every extension, as in Mihon's extensions repo. An extension's build.gradle sets:
 //   ext { extName = 'Standard Ebooks'; extClass = '.StandardEbooks'; extVersionCode = 1
-//         extSources = [[name: 'Standard Ebooks', lang: 'en']] }   // versionId defaults to 1
+//         extSources = [[name: 'Standard Ebooks', lang: 'en']] }   // versionId defaults to 1; libVersion to '1.0'
 //   apply from: "$rootDir/common.gradle"
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
 // The source API version this extension is built for. The app loads 1.0 to its own maximum.
-def libVersion = '1.0'
+// 1.0 suits most; an extension using 1.1 features (ConfigurableSource) sets ext.libVersion = '1.1',
+// and apps older than that API stop offering it instead of failing to load it.
+def libVersion = project.ext.has('libVersion') ? project.ext.libVersion : '1.0'
 def lang = project.projectDir.parentFile.name
 def shortName = project.projectDir.name
 

@@ -1,5 +1,7 @@
 package app.tachinovels.extension.all.openalex
 
+import app.tachinovels.source.ConfigurableSource
+import app.tachinovels.source.SourcePreference
 import app.tachinovels.source.model.ChapterContent
 import app.tachinovels.source.model.DocumentFormat
 import app.tachinovels.source.model.Filter
@@ -24,19 +26,39 @@ import java.util.TimeZone
  * is a separate file, so if one site refuses the download another can be tried.
  *
  * Without an API key OpenAlex gives each network a small free daily allowance: plenty of browsing,
- * about a hundred searches. Looking up a single paper is free.
+ * about a hundred searches. Looking up a single paper is free. A free key of your own (openalex.org)
+ * raises that tenfold: set it in the source's settings.
  */
-class OpenAlex : HttpSource() {
+class OpenAlex : HttpSource(), ConfigurableSource {
     override val name = "OpenAlex"
     override val lang = "all"
     override val baseUrl = "https://api.openalex.org"
     override val kind = WorkKind.PAPER
     override val supportsLatest = true
 
+    override fun preferenceItems() = listOf(
+        SourcePreference.Text(
+            KEY_API, "API key",
+            "Optional. Without one, everyone on your network shares a small daily allowance. Get a free key at openalex.org/settings/api.",
+            secret = true,
+        ),
+        SourcePreference.Select(
+            KEY_POPULAR, "Popular shows",
+            entries = listOf("3" to "Most cited, last 3 years", "10" to "Most cited, last 10 years", "0" to "Most cited of all time"),
+            default = "3",
+        ),
+    )
+
+    private val apiKey get() = preferences.getString(KEY_API, "").trim()
+
+    /** Adds the API key, when there is one, to a request. */
+    private fun keyed(url: String) = if (apiKey.isEmpty()) url else url.toHttpUrl().newBuilder().addQueryParameter("api_key", apiKey).build().toString()
+
     override suspend fun getPopularWorks(page: Int): WorksPage {
-        // Most cited from the last few years: all-time lists are decades-old methods papers.
-        val since = LocalDate.now().minusYears(3)
-        return list(page, null, "cited_by_count:desc", listOf("from_publication_date:$since"))
+        // Recent years by default: all-time lists are decades-old methods papers.
+        val years = preferences.getString(KEY_POPULAR, "3").toLongOrNull() ?: 3
+        val since = if (years > 0) listOf("from_publication_date:${LocalDate.now().minusYears(years)}") else emptyList()
+        return list(page, null, "cited_by_count:desc", since)
     }
 
     override suspend fun getLatestUpdates(page: Int) =
@@ -62,10 +84,10 @@ class OpenAlex : HttpSource() {
     override fun getFilterList() = FilterList(SortFilter(), TypeFilter(), YearFilter())
 
     override suspend fun getWorkDetails(work: SWork): SWork =
-        toWork(JSONObject(fetchString("$baseUrl/works/${id(work)}")))
+        toWork(JSONObject(fetchString(keyed("$baseUrl/works/${id(work)}"))))
 
     override suspend fun getChapterList(work: SWork): List<SChapter> =
-        chapters(JSONObject(fetchString("$baseUrl/works/${id(work)}?select=publication_date,best_oa_location,locations")))
+        chapters(JSONObject(fetchString(keyed("$baseUrl/works/${id(work)}?select=publication_date,best_oa_location,locations"))))
 
     override suspend fun getChapterContent(chapter: SChapter): ChapterContent =
         ChapterContent.Document(chapter.url, DocumentFormat.PDF)
@@ -82,6 +104,7 @@ class OpenAlex : HttpSource() {
             .addQueryParameter("per_page", PAGE_SIZE.toString())
             .addQueryParameter("page", page.toString())
             .addQueryParameter("select", LIST_FIELDS)
+            .apply { if (apiKey.isNotEmpty()) addQueryParameter("api_key", apiKey) }
             .build().toString()
         val json = JSONObject(fetchString(url))
         val results = json.getJSONArray("results")
@@ -93,6 +116,8 @@ class OpenAlex : HttpSource() {
 
     companion object {
         const val PAGE_SIZE = 25
+        private const val KEY_API = "api_key"
+        private const val KEY_POPULAR = "popular_years"
         /** Open access with a PDF link, and not retracted. */
         private val BASE_FILTERS = listOf("is_oa:true", "has_pdf_url:true", "is_retracted:false", "is_paratext:false")
         private const val LIST_FIELDS = "id,doi,display_name,publication_year,authorships,primary_location,type,cited_by_count," +
