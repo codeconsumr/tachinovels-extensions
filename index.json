@@ -34,6 +34,23 @@
     ]
   },
   {
+    "name": "TachiNovels: Open Textbook Library",
+    "pkg": "app.tachinovels.extension.all.opentextbooks",
+    "apk": "tachinovels-all.opentextbooks-v1.0.1-release.apk",
+    "lang": "all",
+    "code": 1,
+    "version": "1.0.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "Open Textbook Library",
+        "lang": "all",
+        "id": "8910848777307419340",
+        "baseUrl": ""
+      }
+    ]
+  },
+  {
     "name": "TachiNovels: Europe PMC",
     "pkg": "app.tachinovels.extension.en.europepmc",
     "apk": "tachinovels-en.europepmc-v1.0.2-release.apk",
